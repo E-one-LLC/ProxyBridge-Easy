@@ -88,8 +88,8 @@ static HWND      g_hMain, g_hTab, g_hConnLog, g_hActLog;
 static HWND      g_hConnSearch, g_hConnClear, g_hActSearch, g_hActClear;
 static HFONT     g_hIcon;                 // Segoe MDL2 Assets glyph font for the menu-bar icons
 static HFONT     g_hMenuFont;             // menu-bar font (owner-drawn top items => taller bar)
-static RECT      g_rcTbSet, g_rcTbRules;  // menu-bar icon hit-rects (window-relative)
-static int       g_tbHot = -1;            // hovered menu-bar icon: 0 = settings, 1 = rules
+static RECT      g_rcTbSimple, g_rcTbSet, g_rcTbRules;  // menu-bar icon hit-rects (window-relative)
+static int       g_tbHot = -1;            // hovered menu-bar icon: 0 = simple mode, 1 = settings, 2 = rules
 #define MENUBAR_EXTRA 12                  // extra height added to the menu row
 #define IDC_CONN_SEARCH 3001
 #define IDC_CONN_CLEAR  3002
@@ -196,6 +196,7 @@ INT_PTR CALLBACK FiltersDlgProc(HWND, UINT, WPARAM, LPARAM);
 INT_PTR CALLBACK FilterEditDlgProc(HWND, UINT, WPARAM, LPARAM);
 INT_PTR CALLBACK NameDlgProc(HWND, UINT, WPARAM, LPARAM);
 INT_PTR CALLBACK AboutDlgProc(HWND, UINT, WPARAM, LPARAM);
+static void RunSimpleModeWizard(HWND owner);
 
 // DLL callbacks (native thread)
 static void PBLogCb(const char* message)
@@ -449,6 +450,7 @@ static void BuildMainMenu(HWND hwnd)
     HMENU proxy = CreatePopupMenu();
     AppendMenuW(proxy, MF_STRING, IDM_PROXY_ENABLE,   T(S_M_ENABLE));       // main on/off switch
     AppendMenuW(proxy, MF_SEPARATOR, 0, NULL);
+    AppendMenuW(proxy, MF_STRING, IDM_SIMPLE_MODE,    T(S_M_SIMPLE_MODE));
     AppendMenuW(proxy, MF_STRING, IDM_PROXY_SETTINGS, T(S_M_PROXY_SETTINGS));
     AppendMenuW(proxy, MF_STRING, IDM_PROXY_RULES,    T(S_M_PROXY_RULES));
     AppendMenuW(proxy, MF_STRING, IDM_LOG_FILTERS,    T(S_M_LOGFILTERS));
@@ -737,12 +739,13 @@ static void DrawMenuBar2(HWND hwnd)
 
     int iw = barH;                                     // square icon cells
     int startX = lastRight + 10;
-    SetRect(&g_rcTbSet,   startX,          br.top, startX + iw,          br.top + barH);
-    SetRect(&g_rcTbRules, startX + iw + 2, br.top, startX + iw + 2 + iw, br.top + barH);
+    SetRect(&g_rcTbSimple, startX,                br.top, startX + iw,                br.top + barH);
+    SetRect(&g_rcTbSet,    startX + (iw + 2),     br.top, startX + (iw + 2) + iw,     br.top + barH);
+    SetRect(&g_rcTbRules,  startX + (iw + 2) * 2, br.top, startX + (iw + 2) * 2 + iw, br.top + barH);
     SelectObject(dc, g_hIcon);
-    const wchar_t* glyph[2] = { L"\xE713", L"\xE8FD" }; // gear, list
-    RECT* r[2] = { &g_rcTbSet, &g_rcTbRules };
-    for (int i = 0; i < 2; i++)
+    const wchar_t* glyph[3] = { L"\xE945", L"\xE713", L"\xE8FD" }; // lightning (Simple Mode), gear, list
+    RECT* r[3] = { &g_rcTbSimple, &g_rcTbSet, &g_rcTbRules };
+    for (int i = 0; i < 3; i++)
     {
         FillRect(dc, r[i], (g_tbHot == i) ? g_brMenuHot : g_brMenu);
         SetTextColor(dc, (g_tbHot == i) ? C_TEXT : C_DIM);
@@ -935,7 +938,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     {
         RECT wr; GetWindowRect(hwnd, &wr);
         POINT p = { GET_X_LPARAM(lp) - wr.left, GET_Y_LPARAM(lp) - wr.top };
-        int hot = PtInRect(&g_rcTbSet, p) ? 0 : (PtInRect(&g_rcTbRules, p) ? 1 : -1);
+        int hot = PtInRect(&g_rcTbSimple, p) ? 0 : (PtInRect(&g_rcTbSet, p) ? 1 : (PtInRect(&g_rcTbRules, p) ? 2 : -1));
         if (hot != g_tbHot)
         {
             g_tbHot = hot; DrawMenuBar2(hwnd);
@@ -951,6 +954,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     {
         RECT wr; GetWindowRect(hwnd, &wr);
         POINT p = { GET_X_LPARAM(lp) - wr.left, GET_Y_LPARAM(lp) - wr.top };
+        if (PtInRect(&g_rcTbSimple, p)){ SendMessageW(hwnd, WM_COMMAND, IDM_SIMPLE_MODE, 0);    return 0; }
         if (PtInRect(&g_rcTbSet, p))   { SendMessageW(hwnd, WM_COMMAND, IDM_PROXY_SETTINGS, 0); return 0; }
         if (PtInRect(&g_rcTbRules, p)) { SendMessageW(hwnd, WM_COMMAND, IDM_PROXY_RULES, 0);    return 0; }
         break;
@@ -995,6 +999,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             POINT pt; GetCursorPos(&pt);
             HMENU pm = CreatePopupMenu();
             AppendMenuW(pm, MF_STRING, IDM_TRAY_SHOW, T(S_TRAY_SHOW));
+            AppendMenuW(pm, MF_STRING, IDM_SIMPLE_MODE, T(S_M_SIMPLE_MODE));
             AppendMenuW(pm, MF_STRING | (g_proxyEnabled ? MF_CHECKED : MF_UNCHECKED), IDM_PROXY_ENABLE, T(S_M_ENABLE));
             if (g_profCount > 1)   // same ids as Profile > Switch, so WM_COMMAND handles both
             {
@@ -1024,6 +1029,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         switch (id)
         {
         case IDC_FLOWS_CLEAR:    FlowsClearClosed(); return 0;
+        case IDM_SIMPLE_MODE:    RunSimpleModeWizard(hwnd); return 0;
         case IDM_PROXY_SETTINGS: DialogBoxW(g_hInst, MAKEINTRESOURCEW(IDD_SERVERS), hwnd, ServersDlgProc); return 0;
         case IDM_PROXY_RULES:    DialogBoxW(g_hInst, MAKEINTRESOURCEW(IDD_RULES),   hwnd, RulesDlgProc);   return 0;
         case IDM_PROXY_ENABLE:
@@ -1167,6 +1173,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 }
 // all dialogs (split out)
 #include "ui/dialogs.h"
+#include "ui/simple_mode.h"
 
 
 // Connects to the engine. Normal path: the ProxyBridgeSvc service (installed once by setup)

@@ -18,6 +18,7 @@
 #define IDR_MAINMENU                200
 #define IDM_PROXY_SETTINGS          201
 #define IDM_PROXY_RULES             202
+#define IDM_SIMPLE_MODE             203
 #define IDM_SET_TRAFFICLOG          211
 #define IDM_SET_CLOSETOTRAY         212
 #define IDM_SET_STARTUP             215
@@ -188,5 +189,45 @@
 #define IDC_AB_WEB                 705
 #define IDC_AB_GITHUB              706
 #define IDC_AB_LICENSE             707
+
+
+// Simple Mode (2-step wizard)
+// Window 1: Select programs to proxy (recommended presets + custom)
+#define IDD_SIMPLE_APPS            900
+#define IDC_SA_TITLE               901
+#define IDC_SA_SEARCH              902
+#define IDC_SA_CLEAR               903
+#define IDC_SA_LIST                904
+#define IDC_SA_DETAIL_G            905
+#define IDC_SA_DETAIL              906
+#define IDC_SA_CUSTOM_L            907
+#define IDC_SA_CUSTOM              908
+#define IDC_SA_RUNNING             909
+#define IDC_SA_BROWSE              910
+#define IDC_SA_SUMMARY             911
+#define IDC_SA_NEXT                912
+
+// Window 2: Proxy address, port & egress type
+#define IDD_SIMPLE_PROXY           920
+#define IDC_SP_TITLE               921
+#define IDC_SP_G_PROXY             922
+#define IDC_SP_L_TYPE              923
+#define IDC_SP_TYPE                924
+#define IDC_SP_L_ADDR              925
+#define IDC_SP_ADDR                926
+#define IDC_SP_L_PORT              927
+#define IDC_SP_PORT                928
+#define IDC_SP_SENDDOMAIN          929
+#define IDC_SP_G_AUTH              930
+#define IDC_SP_AUTH                931
+#define IDC_SP_L_USER              932
+#define IDC_SP_USER                933
+#define IDC_SP_L_PASS              934
+#define IDC_SP_PASS                935
+#define IDC_SP_REPLACE             936
+#define IDC_SP_NOTE                937
+#define IDC_SP_BACK                938
+#define IDC_SP_TEST                939
+#define IDC_SP_APPLY               940
 
 #endif // RESOURCE_H

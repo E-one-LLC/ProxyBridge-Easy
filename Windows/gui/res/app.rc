@@ -284,3 +284,58 @@ BEGIN
     CTEXT           "",             IDC_AB_LICENSE,  0, 122, 250, 11
     DEFPUSHBUTTON   "Close",        IDCANCEL,       99, 146, 52, 16
 END
+
+// Simple Mode - Step 1: Select Programs (recommended high-frequency apps + custom)
+IDD_SIMPLE_APPS DIALOGEX 0, 0, 520, 342
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Simple Mode (1/2) - Select Programs"
+FONT 11, "Segoe UI", 400, 0, 0x0
+BEGIN
+    LTEXT           "Step 1 of 2: Check recommended programs or add custom executables.",
+                    IDC_SA_TITLE,     8,   8, 340, 12
+    EDITTEXT        IDC_SA_SEARCH,  354,   7, 138, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON      "x",            IDC_SA_CLEAR,   496,   7,  16, 14
+    CONTROL         "", IDC_SA_LIST, "SysListView32",
+                    LVS_REPORT | LVS_SHOWSELALWAYS | LVS_SINGLESEL | WS_BORDER | WS_TABSTOP,
+                    8,  26, 504, 168
+    GROUPBOX        "Rule Details for Selected Program", IDC_SA_DETAIL_G, 8, 200, 504, 64
+    EDITTEXT        IDC_SA_DETAIL,   16, 214, 488, 44,
+                    ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | WS_VSCROLL | NOT WS_BORDER | NOT WS_TABSTOP
+    LTEXT           "Additional / Custom Programs:", IDC_SA_CUSTOM_L, 8, 274, 112, 10
+    EDITTEXT        IDC_SA_CUSTOM,  122, 272, 256, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    PUSHBUTTON      "Running...",   IDC_SA_RUNNING, 384, 271,  62, 16
+    PUSHBUTTON      "Browse...",    IDC_SA_BROWSE,  450, 271,  62, 16
+    LTEXT           "",             IDC_SA_SUMMARY,   8, 300, 504, 12
+    DEFPUSHBUTTON   "Next >",       IDC_SA_NEXT,    376, 318,  64, 16
+    PUSHBUTTON      "Cancel",       IDCANCEL,       448, 318,  64, 16
+END
+
+// Simple Mode - Step 2: Proxy Address, Port & Egress Type
+IDD_SIMPLE_PROXY DIALOGEX 0, 0, 360, 266
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "Simple Mode (2/2) - Proxy & Egress"
+FONT 11, "Segoe UI", 400, 0, 0x0
+BEGIN
+    LTEXT           "Step 2 of 2: Configure proxy address, port, and egress type.",
+                    IDC_SP_TITLE,     8,   8, 344, 12
+    GROUPBOX        "Proxy & Egress Settings", IDC_SP_G_PROXY, 8, 26, 344, 86
+    LTEXT           "Egress Type:", IDC_SP_L_TYPE,   18,  44,  58, 10
+    COMBOBOX        IDC_SP_TYPE,     80,  42, 260, 90, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Address:",     IDC_SP_L_ADDR,   18,  66,  58, 10
+    EDITTEXT        IDC_SP_ADDR,     80,  64, 182, 13, ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT           "Port:",        IDC_SP_L_PORT,  268,  66,  24, 10
+    EDITTEXT        IDC_SP_PORT,    294,  64,  46, 13, ES_AUTOHSCROLL | ES_NUMBER | WS_TABSTOP
+    AUTOCHECKBOX    "Let proxy resolve DNS (send hostname)", IDC_SP_SENDDOMAIN, 18, 88, 322, 10, WS_TABSTOP
+    GROUPBOX        "Authentication (Optional)", IDC_SP_G_AUTH, 8, 118, 344, 68
+    AUTOCHECKBOX    "Enable",       IDC_SP_AUTH,     18, 134,  80, 10, WS_TABSTOP
+    LTEXT           "Username:",    IDC_SP_L_USER,   18, 150,  58, 10
+    EDITTEXT        IDC_SP_USER,     80, 148, 260, 13, ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT           "Password:",    IDC_SP_L_PASS,   18, 168,  58, 10
+    EDITTEXT        IDC_SP_PASS,     80, 166, 260, 13, ES_AUTOHSCROLL | ES_PASSWORD | WS_TABSTOP
+    AUTOCHECKBOX    "Replace previous Simple Mode rules", IDC_SP_REPLACE, 8, 194, 344, 10, WS_TABSTOP
+    LTEXT           "",             IDC_SP_NOTE,      8, 210, 344, 24
+    PUSHBUTTON      "< Back",       IDC_SP_BACK,      8, 242,  62, 16
+    PUSHBUTTON      "Proxy Test",   IDC_SP_TEST,     76, 242,  68, 16
+    DEFPUSHBUTTON   "Apply && Enable", IDC_SP_APPLY, 208, 242,  76, 16
+    PUSHBUTTON      "Cancel",       IDCANCEL,       290, 242,  62, 16
+END
